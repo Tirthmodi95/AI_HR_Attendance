@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* CONTAINER */
+.calendar-container{
+    max-width:1150px;
+    margin:auto;
+    padding:25px;
+}
+
+/* SEARCH BOX - Your Original Style Kept */
+.search-box{
+    background:#ffffff;
+    padding:20px;
+    border-radius:14px;
+    margin-bottom:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* Calendar Header - Modern Dark Blue */
+.calendar-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#0A2561;
+    color:white;
+    padding:16px 24px;
+    border-radius:14px;
+    margin-bottom:20px;
+}
+
+.calendar-header h4{
+    margin:0;
+    font-weight:700;
+}
+
+.nav-btn{
+    background:rgba(255,255,255,0.25);
+    border:none;
+    color:white;
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    font-size:22px;
+    transition:0.3s;
+}
+
+.nav-btn:hover{
+    background:rgba(255,255,255,0.45);
+}
+
+/* Weekdays */
+.weekdays{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    text-align:center;
+    font-weight:600;
+    color:#64748b;
+    margin-bottom:12px;
+}
+
+/* Grid */
+.calendar-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:10px;
+}
+
+.day{
+    height:98px;
+    border-radius:16px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    font-weight:600;
+    cursor:pointer;
+    transition: all 0.25s;
+    position:relative;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.day:hover{
+    transform:translateY(-6px);
+    box-shadow:0 15px 30px rgba(0,0,0,0.2);
+}
+
+.date-num{
+    font-size:23px;
+    font-weight:700;
+    z-index: 1;
+}
+
+/* Status Colors */
+.present {background:#22c55e; color:white;}
+.absent  {background:#ef4444; color:white;}
+.half    {background:#fde047; color:#1f2937;}
+.leave   {background:#a855f7; color:white;}
+.holiday {background:#67e8f9; color:#1e2937;}
+.weekoff {background:#e2e8f0; color:#475569;}
+.late    {background:#22c55e; color:white;}
+
+/* Yellow Triangle - LEFT CORNER with Rounded Edge */
+.late::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 36px 36px 0 0;
+    border-color: #eab308 transparent transparent transparent;
+    z-index: 2;
+    border-top-left-radius: 10px;   /* Rounded corner */
+}
+
+/* Today */
+.today {
+    border: 4px solid #0A2561;
+    box-shadow: 0 0 0 6px rgba(10,37,97,0.25);
+}
+
+/* Legend */
+.legend {
+    margin-top: 35px;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    justify-content: center;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+}
+
+.legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 8px;
+}
+
+/* Modal */
+.modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-box {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 390px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    text-align: center;
+}
+</style>
+
+<div class="calendar-container">
+
+    <!-- ================== YOUR ORIGINAL EMPLOYEE FILTER (UNCHANGED) ================== -->
+    <form method="POST" class="search-box">
+        <label><b>Select Employee</b></label>
+        <select name="emp_id" class="form-control mb-2" required>
+            <option value="">-- Select Employee --</option>
+            {% for e in employees %}
+            <option value="{{e.emp_id}}"
+                    {% if emp_id==e.emp_id %}selected{% endif %}>
+                {{e.emp_id}} - {{e.name}}
+            </option>
+            {% endfor %}
+        </select>
+        <button class="btn w-100" style="background:#0A2561; color:white;">
+            Load Calendar
+        </button>
+    </form>
+
+    {% if emp_id %}
+
+    <!-- Employee Name Display -->
+    <div style="text-align:center; margin-bottom:15px;">
+        <strong>Employee:</strong> 
+        <span style="color:#0A2561; font-size:1.1rem;">
+            {{ emp_id }} - 
+            {% for e in employees %}
+                {% if e.emp_id == emp_id %}{{ e.name }}{% endif %}
+            {% endfor %}
+        </span>
+    </div>
+
+    <!-- Calendar Header -->
+    <div class="calendar-header">
+        <button class="nav-btn" onclick="changeMonth(-1)">←</button>
+        <h4 id="monthYear"></h4>
+        <button class="nav-btn" onclick="changeMonth(1)">→</button>
+    </div>
+
+    <!-- Weekdays -->
+    <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="calendar-grid" id="calendarGrid"></div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-item"><span class="legend-color" style="background:#a855f7"></span> On Leave</div>
+        <div class="legend-item"><span class="legend-color" style="background:#22c55e"></span> Present</div>
+        <div class="legend-item"><span class="legend-color" style="background:#ef4444"></span> Absent</div>
+        <div class="legend-item"><span class="legend-color" style="background:#fde047"></span> Half Day</div>
+        <div class="legend-item"><span class="legend-color" style="background:#e2e8f0"></span> Week Off</div>
+        <div class="legend-item"><span class="legend-color" style="background:#67e8f9"></span> Holiday</div>
+        <div class="legend-item"><span class="legend-color" style="background:#eab308"></span> Late</div>
+    </div>
+
+    {% endif %}
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal">
+    <div class="modal-box">
+        <h5 id="mDate" style="color:#0A2561;"></h5>
+        <p><strong>Status:</strong> <span id="mStatus"></span></p>
+        <p><strong>In Time:</strong> <span id="mIn"></span></p>
+        <p><strong>Out Time:</strong> <span id="mOut"></span></p>
+        <p><strong>Hours:</strong> <span id="mHours"></span></p>
+        <button onclick="closeModal()" class="btn btn-dark mt-3 px-5">Close</button>
+    </div>
+</div>
+
+<script>
+let attendanceData = {{ data|tojson|safe }} || [];
+let leaveDates = {{ leave_dates|tojson|safe }} || [];
+let holidays = {{ holidays|tojson|safe }} || {};
+
+let currentDate = new Date();
+
+function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    document.getElementById("monthYear").innerText = 
+        currentDate.toLocaleString('default', { month: 'long' }) + " " + year;
+
+    const grid = document.getElementById("calendarGrid");
+    grid.innerHTML = "";
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(year, month, 1).getDay();   // Sunday = 0
+
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement("div"));
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+        const record = attendanceData.find(r => r.date === dateStr);
+        const isLeave = leaveDates.includes(dateStr);
+        const isHoliday = holidays.hasOwnProperty(dateStr);
+        const isSunday = new Date(dateStr).getDay() === 0;
+
+        let className = "day";
+        let statusText = "No Record";
+
+        if (isHoliday) {
+            className += " holiday";
+            statusText = holidays[dateStr];
+        } 
+        else if (isSunday) {
+            className += " weekoff";
+            statusText = "Week Off";
+        } 
+        else if (isLeave) {
+            className += " leave";
+            statusText = "On Leave";
+        } 
+        else if (record) {
+            const status = (record.status || "").toLowerCase().trim();
+
+            if (status === "late" || status.includes("late")) {
+                className += " late";
+                statusText = "Present (Late)";
+            }
+            else if (status === "present" || status.includes("full")) {
+                className += " present";
+                statusText = "Present";
+            }
+            else if (status === "absent") {
+                className += " absent";
+                statusText = "Absent";
+            }
+            else if (status.includes("half")) {
+                className += " half";
+                statusText = "Half Day";
+            }
+        }
+
+        const dayDiv = document.createElement("div");
+        dayDiv.className = className;
+        if (dateStr === todayStr) dayDiv.classList.add("today");
+
+        dayDiv.innerHTML = `<span class="date-num">${d}</span>`;
+        dayDiv.onclick = () => openModal(record, dateStr, statusText);
+
+        grid.appendChild(dayDiv);
+    }
+}
+
+function openModal(record, dateStr, statusText) {
+    document.getElementById("modal").style.display = "flex";
+    document.getElementById("mDate").innerText = dateStr;
+
+    if (record) {
+        document.getElementById("mStatus").innerText = record.status || statusText;
+        document.getElementById("mIn").innerText = record.in_time || "-";
+        document.getElementById("mOut").innerText = record.out_time || "-";
+        document.getElementById("mHours").innerText = (record.total_hours || 0) + " hrs";
+    } else {
+        document.getElementById("mStatus").innerText = statusText;
+        document.getElementById("mIn").innerText = "-";
+        document.getElementById("mOut").innerText = "-";
+        document.getElementById("mHours").innerText = "-";
+    }
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+function changeMonth(delta) {
+    currentDate.setMonth(currentDate.getMonth() + delta);
+    renderCalendar();
+}
+
+{% if emp_id %}
+renderCalendar();
+{% endif %}
+</script>
+
+{% endblock %}

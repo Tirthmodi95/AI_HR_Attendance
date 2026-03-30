@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+<div class="card p-4 text-center">
+
+<h4>Cancel Leave</h4>
+
+<p>
+
+Are you sure you want to cancel this leave?
+
+</p>
+
+<a href="/confirm_cancel/{{leave_id}}"
+class="btn btn-danger">
+
+Yes Cancel
+
+</a>
+
+<a href="/emp_dashboard"
+class="btn btn-secondary">
+
+No
+
+</a>
+
+</div>
+
+</div>
+
+{% endblock %}

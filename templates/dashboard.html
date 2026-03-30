@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+<h4 class="mb-0 text-primary fw-bold">HR Smart Dashboard</h4>
+<a href="/camera" class="btn btn-primary btn-sm" title="Start Camera" aria-label="Start Camera">
+<i class="fas fa-camera"></i>
+</a>
+</div>
+
+<!-- TOP CARDS -->
+<div class="row mb-4">
+
+<div class="col-md-4">
+<div class="card p-3 text-center shadow-soft">
+<h6 class="text-muted">Top Performer</h6>
+<h3 id="topEmp" class="text-primary">--</h3>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3 text-center shadow-soft">
+<h6 class="text-muted">Total Late</h6>
+<h3 id="lateCount" class="text-primary">0</h3>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3 text-center shadow-soft">
+<h6 class="text-muted">AI Insight</h6>
+<p id="insight" class="text-primary fw-semibold"></p>
+</div>
+</div>
+
+</div>
+
+<!-- TABLE -->
+<div class="card p-3 shadow-soft">
+
+<div class="d-flex justify-content-between mb-3">
+
+<input type="text" id="search"
+placeholder="Search ID / Name"
+class="form-control"
+style="width:250px">
+
+<a href="/report" class="btn btn-primary">Export</a>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table align-middle text-center">
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Date</th>
+<th>IN</th>
+<th>OUT</th>
+<th>Hours</th>
+<th>Status</th>
+<th>Photo</th>
+<th>Edit</th>
+</tr>
+</thead>
+
+<tbody id="attendanceBody">
+
+{% for row in attendance %}
+<tr onclick="goDetail('{{row[0]}}')" style="cursor:pointer;">
+
+<td>{{row[0]}}</td>
+<td>{{row[1]}}</td>
+<td>{{row[2]}}</td>
+<td>{{row[3]}}</td>
+<td>{{row[4]}}</td>
+<td>{{row[5]}}</td>
+
+<td>
+<span class="badge 
+{% if row[6]=='Late' %}bg-danger
+{% elif row[6]=='Half Day' %}bg-warning
+{% else %}bg-success{% endif %}">
+{{row[6]}}
+</span>
+</td>
+
+<td>
+<img src="/dataset/{{row[0]}}.jpg" width="40" style="border-radius:6px;">
+</td>
+
+<td>
+<a href="/edit_attendance/{{row[0]}}/{{row[2]}}" class="btn btn-sm btn-primary">Edit</a>
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+
+// SEARCH
+document.getElementById("search").addEventListener("keyup", function(){
+let val = this.value.toLowerCase()
+document.querySelectorAll("#attendanceBody tr").forEach(r=>{
+r.style.display = r.innerText.toLowerCase().includes(val) ? "" : "none"
+})
+})
+
+// DRILL DOWN
+function goDetail(id){
+window.location="/employee_detail/"+id
+}
+
+// TOP + AI
+function calculate(){
+let rows=document.querySelectorAll("#attendanceBody tr")
+let data={}, late=0
+
+rows.forEach(r=>{
+let id=r.cells[0].innerText
+let hours=parseFloat(r.cells[5].innerText)||0
+let status=r.cells[6].innerText
+
+if(!data[id]) data[id]=0
+data[id]+=hours
+
+if(status.includes("Late")) late++
+})
+
+let top=Object.keys(data).reduce((a,b)=>data[a]>data[b]?a:b)
+
+document.getElementById("topEmp").innerText=top
+document.getElementById("lateCount").innerText=late
+document.getElementById("insight").innerText =
+late>3 ? "High Late Trend ⚠" : "Good Performance ✅"
+}
+
+calculate()
+
+setInterval(()=>location.reload(),10000)
+
+</script>
+
+{% endblock %}

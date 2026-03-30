@@ -1,0 +1,39 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.venv/
+venv/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database and generated data
+database/*.db
+dataset/
+encodings.pkl
+static/profile/
+
+# Reports and exports
+*_report.xlsx
+monthly_report.xlsx
+report.xlsx
+payslip_*.pdf
+
+# Flask runtime
+instance/
+.flaskenv

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+
+<h4 class="mb-4">➖ Remove Leave</h4>
+
+<form method="POST">
+
+<input type="hidden" name="emp_id" value="{{emp_id}}">
+
+<select name="leave_type" class="form-control mb-2" required>
+<option value="CL">Casual Leave</option>
+<option value="SL">Sick Leave</option>
+<option value="PL">Paid Leave</option>
+</select>
+
+<input type="number" name="days" placeholder="Days to remove" class="form-control mb-2" required>
+
+<button class="btn btn-danger w-100">Remove Leave</button>
+
+</form>
+
+</div>
+
+{% endblock %}

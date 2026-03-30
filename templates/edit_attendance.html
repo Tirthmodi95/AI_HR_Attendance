@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h4 class="mb-4 theme-text fw-bold text-center">Edit Attendance</h4>
+<div class="d-flex justify-content-center">
+<form method="POST" class="card p-4 shadow-soft" style="max-width:500px; width:100%;">
+
+<label>IN Time</label>
+<input type="time" name="in_time" value="{{record[2]}}" class="form-control mb-3">
+
+<label>OUT Time</label>
+<input type="time" name="out_time" value="{{record[3]}}" class="form-control mb-3">
+
+<label>Status</label>
+<select name="status" class="form-control mb-3">
+<option {% if record[5]=='Present' %}selected{% endif %}>Present</option>
+<option {% if record[5]=='Late' %}selected{% endif %}>Late</option>
+<option {% if record[5]=='Half Day' %}selected{% endif %}>Half Day</option>
+<option {% if record[5]=='Full Day' %}selected{% endif %}>Full Day</option>
+<option {% if record[5]=='Leave' %}selected{% endif %}>Leave</option>
+</select>
+
+<label>Approval</label>
+<select name="approval" class="form-control mb-3">
+<option {% if record[6]=='Pending' %}selected{% endif %}>Pending</option>
+<option {% if record[6]=='Approved' %}selected{% endif %}>Approved</option>
+<option {% if record[6]=='Rejected' %}selected{% endif %}>Rejected</option>
+</select>
+
+<div class="d-flex gap-2">
+<button class="btn btn-primary w-50">Update</button>
+
+<a href="/dashboard" class="btn btn-outline-secondary w-50">
+Cancel
+</a>
+</div>
+
+</form>
+</div>
+
+{% endblock %}

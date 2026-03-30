@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Add Leave Credit</h3>
+
+<form method="POST">
+
+<select name="leave_type" class="form-control mb-2">
+<option value="CL">Casual Leave</option>
+<option value="SL">Sick Leave</option>
+<option value="PL">Paid Leave</option>
+</select>
+
+<input type="number" name="days" class="form-control mb-2" placeholder="Days">
+
+<div class="d-flex gap-2 mt-2">
+    <button class="btn btn-success">Add</button>
+
+    <a href="javascript:history.back()" class="btn btn-outline-danger">
+        Cancel
+    </a>
+</div>
+
+</form>
+
+{% endblock %}

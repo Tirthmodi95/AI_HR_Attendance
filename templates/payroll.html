@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-4 fw-bold theme-text">Payroll System</h4>
+
+<div class="card p-3 shadow-soft border-0">
+
+<div class="table-responsive">
+<table class="table table-bordered text-center align-middle">
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Gross</th>
+<th>PF</th>
+<th>ESIC</th>
+<th>PT</th>
+<th>Bonus</th>
+<th>Net Salary</th>
+<th>CTC</th>
+<th>Leave Deduction</th>
+<th>Payslip</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for row in data %}
+<tr>
+
+<td>{{row.emp_id}}</td>
+<td>{{row.name}}</td>
+
+<td>₹ {{ "%.2f"|format(row.gross) }}</td>
+<td>₹ {{ "%.2f"|format(row.pf) }}</td>
+<td>₹ {{ "%.2f"|format(row.esic) }}</td>
+<td>₹ {{ "%.2f"|format(row.pt) }}</td>
+<td>₹ {{ "%.2f"|format(row.bonus) }}</td>
+
+<td class="text-success fw-semibold">
+₹ {{ "%.2f"|format(row.net_salary) }}
+</td>
+
+<td class="text-primary fw-semibold">
+₹ {{ "%.2f"|format(row.ctc) }}
+</td>
+
+<td class="text-danger">
+
+{% if row.leave_days > 0 %}
+
+₹ {{ "%.2f"|format(row.leave_deduction) }}
+
+<br>
+
+<small class="text-muted">
+{{row.leave_days}} days
+</small>
+
+{% else %}
+
+-
+
+{% endif %}
+
+</td>
+
+<td>
+<a href="/payslip/{{ row.emp_id }}" class="btn btn-primary btn-sm">
+View Payslip
+</a>
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+
+</div>
+
+{% endblock %}

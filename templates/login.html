@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>BIT HR Login</title>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='login.css') }}">
+
+<!-- Icons -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="login-wrapper">
+
+    <div class="login-box">
+
+        <!-- 🔙 Back -->
+        <a href="/" class="back-link">
+            ← Back to Home
+        </a>
+
+        <div class="login-card">
+
+            <!-- Top Icon -->
+            <div class="icon-box">
+            <svg xmlns="http://www.w3.org/2000/svg" 
+            width="24" height="24" viewBox="0 0 24 24" fill="none" 
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" 
+            stroke-linejoin="round" class="cap-icon">
+            <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path>
+            <path d="M22 10v6"></path>
+            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+            </svg>
+            </div>
+
+            <!-- Logo -->
+            <img src="{{ url_for('static', filename='bit-logoo.png') }}" class="logo">
+
+            <h4 class="title">Employee Login</h4>
+            <p class="subtitle">Access your dashboard</p>
+
+            <!-- FORM -->
+            <form method="POST">
+
+                <!-- Email -->
+                <label>Employee ID</label>
+                <div class="input-box">
+                    <i class="fa fa-user"></i>
+                    <input type="text" name="username"
+                    placeholder="Enter Your Emp.ID"
+                    value="{{ username if username else '' }}" required>
+                </div>
+
+                <!-- Password -->
+                <div class="d-flex justify-content-between">
+                    <label>Password</label>
+                    <a href="/forgot_password" class="forgot">Forgot Password?</a>
+                </div>
+
+                <div class="input-box">
+                    <i class="fa fa-lock"></i>
+                    <input type="password" id="password" name="password"
+                    placeholder="••••••••">
+
+                    <span onclick="togglePass()" class="eye">
+                        <i class="fa fa-eye"></i>
+                    </span>
+                </div>
+
+                {% if login_error %}
+                <div class="text-danger fw-semibold mb-2" style="text-align:left;">
+                    {{ login_error }}
+                </div>
+                {% endif %}
+
+                <button class="login-btn">Login</button>
+
+            </form>
+
+            <!-- Footer -->
+            <div class="register-text">
+                Don't have an employee account?
+                <a href="/admin_verify" class="text-primary">Register here →</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function togglePass(){
+    let p = document.getElementById("password");
+    p.type = p.type === "password" ? "text" : "password";
+}
+</script>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="position-fixed top-0 start-50 translate-middle-x mt-3" style="z-index:9999; max-width: 90vw;">
+    <div class="alert alert-info shadow-sm mb-0" role="alert">
+        {{ messages[0] }}
+    </div>
+</div>
+{% endif %}
+{% endwith %}
+
+</body>
+</html>

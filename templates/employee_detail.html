@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0 fw-bold theme-text">Employee Details</h4>
+    
+    <!-- Back Button -->
+    <a href="{{ url_for('performance') }}" 
+       class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> 
+    </a>
+</div>
+
+<div class="card p-4 shadow-soft border-0 mb-4">
+    <div class="row">
+        <div class="col-md-6">
+            <p><strong>ID:</strong> {{ emp.emp_id if emp.emp_id else emp[0] }}</p>
+            <p><strong>Name:</strong> {{ emp.name if emp.name else emp[1] }}</p>
+        </div>
+        <div class="col-md-6">
+            <p><strong>Shift:</strong> {{ emp.shift_start if emp.shift_start else emp[2] }} - 
+               {{ emp.shift_end if emp.shift_end else emp[3] }}</p>
+        </div>
+    </div>
+</div>
+
+<h5 class="mb-3 theme-text">Attendance History</h5>
+
+<div class="table-responsive">
+    <table class="table table-hover text-center align-middle">
+
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>In Time</th>
+                <th>Out Time</th>
+                <th>Hours</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for a in attendance %}
+            <tr>
+                <td>{{ a.date if a.date else a[0] }}</td>
+                <td>{{ a.in_time if a.in_time else a[1] }}</td>
+                <td>{{ a.out_time if a.out_time else a[2] }}</td>
+                <td>{{ a.total_hours if a.total_hours else a[3] }}</td>
+                <td>
+                    <span class="badge 
+                        {% if a.status == 'Late' or (a[4] == 'Late') %}bg-danger
+                        {% elif a.status == 'Half Day' or (a[4] == 'Half Day') %}bg-warning text-dark
+                        {% elif a.status == 'Absent' or (a[4] == 'Absent') %}bg-danger
+                        {% else %}bg-success{% endif %}">
+                        {{ a.status if a.status else a[4] }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+</div>
+
+{% if not attendance %}
+<div class="alert alert-info text-center">
+    No attendance records found for this employee.
+</div>
+{% endif %}
+
+{% endblock %}

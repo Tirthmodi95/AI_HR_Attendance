@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4 fw-bold theme-text">AI Employee Dashboard</h2>
+
+<!-- KPI -->
+<div class="row mb-4">
+
+<div class="col-md-3">
+<div class="card p-3 text-center shadow-soft border-0">
+<p class="text-muted mb-1">Total Hours</p>
+<h3 class="theme-text fw-bold">{{total_hours}}</h3>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3 text-center shadow-soft border-0">
+<p class="text-muted mb-1">Late</p>
+<h3 class="theme-text fw-bold">{{late_count}}</h3>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3 text-center shadow-soft border-0">
+<p class="text-muted mb-1">Present</p>
+<h3 class="theme-text fw-bold">{{present_days}}</h3>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3 text-center border-0 shadow-soft" style="background:#0A2561; color:white;">
+<p class="mb-1">Best Employee</p>
+<h3 class="fw-bold">{{best_emp}}</h3>
+</div>
+</div>
+
+</div>
+
+<!-- FILTER -->
+<input type="text" id="filterEmp"
+placeholder="Filter Employee"
+class="form-control custom-input mb-3"
+style="max-width:300px;">
+
+<!-- CHART -->
+<div class="card p-3 shadow-soft border-0 mb-4">
+<canvas id="empChart"></canvas>
+</div>
+
+<!-- HEATMAP -->
+<h5 class="mt-4 mb-2 fw-semibold theme-text">Attendance Heatmap</h5>
+
+<div class="card p-3 shadow-soft border-0 mb-4">
+<div id="heatmap" style="display:flex; flex-wrap:wrap;"></div>
+</div>
+
+<!-- SCORE TABLE -->
+<div class="card p-3 shadow-soft border-0">
+
+<table class="table text-center align-middle custom-table">
+
+<thead>
+<tr>
+<th>Emp ID</th>
+<th>Total Hours</th>
+<th>Late Count</th>
+<th>Score</th>
+<th>View</th>
+</tr>
+</thead>
+
+<tbody>
+{% for s in scores %}
+<tr>
+<td>{{s[0]}}</td>
+<td>{{s[1]}}</td>
+<td>{{s[2]}}</td>
+<td>
+<span class="badge bg-primary-soft">{{s[3]}}</span>
+</td>
+<td>
+<a href="/employee_detail/{{s[0]}}"
+class="btn btn-sm btn-primary">View</a>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const ctx = document.getElementById("empChart").getContext("2d");
+
+const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+gradient.addColorStop(0, "rgba(10,37,97,0.9)");
+gradient.addColorStop(1, "rgba(10,37,97,0.2)");
+
+new Chart(ctx, {
+    type: "bar",
+    data: {
+        labels: {{emp_labels|safe}},
+        datasets: [{
+            label: "Hours",
+            data: {{emp_hours|safe}},
+            backgroundColor: gradient,
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            x: {
+                grid: { display: false }
+            },
+            y: {
+                grid: {
+                    color: "#e2e8f0"
+                }
+            }
+        }
+    }
+});
+
+// HEATMAP
+let labels = {{heatmap_labels|safe}};
+let values = {{heatmap_values|safe}};
+let container = document.getElementById("heatmap");
+
+labels.forEach((d, i)=>{
+    let box = document.createElement("div");
+    box.style.width="20px";
+    box.style.height="20px";
+    box.style.margin="2px";
+    box.style.borderRadius="4px";
+    box.style.background="rgba(10,37,97," + (values[i]/5) + ")";
+    box.title = d + " : " + values[i];
+    container.appendChild(box);
+});
+
+// FILTER
+document.getElementById("filterEmp").addEventListener("keyup", function(){
+    let val = this.value.toLowerCase();
+    let rows = document.querySelectorAll("table tbody tr");
+
+    rows.forEach(r=>{
+        r.style.display = r.innerText.toLowerCase().includes(val) ? "" : "none";
+    });
+});
+
+// AUTO REFRESH
+setInterval(()=>{ location.reload(); }, 10000);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.btn-outline-primary, .btn-outline-danger{
+    border-radius: 10px;
+    font-weight: 500;
+}
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <!-- 🏠 Dashboard -->
+    <a href="/dashboard" class="btn btn-outline-primary">
+        <i class="fas fa-home"></i> Home
+    </a>
+
+    <!-- 🚪 Logout -->
+    <a href="/admin_logout" class="btn btn-outline-danger">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+
+</div>
+
+<h2 class="mb-4 fw-bold text-primary">Register Employee</h2>
+
+<form method="POST" class="card p-4 shadow-soft border-0">
+
+<!-- EMPLOYEE INFO -->
+<h5 class="section-title">Employee Info</h5>
+
+<label class="mt-1 mb-1">Employee ID</label>
+<input name="emp_id" id="emp_id" class="form-control custom-input mb-2" placeholder="Employee ID" required>
+
+<label class="mt-1 mb-1">Title</label>
+<select name="title" class="form-control custom-input mb-2">
+    <option value="Mr.">Mr.</option>
+    <option value="Ms.">Ms.</option>
+    <option value="Mrs.">Mrs.</option>
+    <option value="Dr.">Dr.</option>
+</select>
+
+<label class="mt-1 mb-1">Employee Name</label>
+<input name="name" class="form-control custom-input mb-2" placeholder="Employee Name" required>
+
+<label class="mt-1 mb-1">Access Role</label>
+<select name="access_role" class="form-control custom-input mb-2">
+    {% for r in access_roles %}
+    <option value="{{ r }}">{{ r }}</option>
+    {% endfor %}
+</select>
+
+<label class="mt-1 mb-1">Employment Type</label>
+<select name="role" class="form-control custom-input mb-2">
+    {% for r in employment_types %}
+    <option value="{{ r }}">{{ r }}</option>
+    {% endfor %}
+</select>
+
+<h5 class="section-title mt-3">Contact Details</h5>
+
+<input name="email" class="form-control custom-input mb-2" placeholder="Email">
+
+<input name="phone" class="form-control custom-input mb-2" placeholder="Phone Number">
+
+<label class="mt-1 mb-1">Department</label>
+<select name="department" class="form-control custom-input mb-2" required>
+    {% for d in departments %}
+    <option value="{{ d }}">{{ d }}</option>
+    {% endfor %}
+</select>
+
+<label class="mt-1 mb-1">Date Of Joining</label>
+<input type="date" name="join_date" class="form-control custom-input mb-2">
+
+<label class="mt-1 mb-1">Address Line</label>
+<textarea name="address_line" class="form-control custom-input mb-2" placeholder="Street / Area / Landmark"></textarea>
+
+<label class="mt-1 mb-1">Country</label>
+<select id="countrySelect" name="country" class="form-control custom-input mb-2" required>
+    {% for c in countries %}
+    <option value="{{ c }}">{{ c }}</option>
+    {% endfor %}
+</select>
+
+<label class="mt-1 mb-1">State</label>
+<select id="stateSelect" name="state" class="form-control custom-input mb-2" required>
+    {% for s in states %}
+    <option value="{{ s }}">{{ s }}</option>
+    {% endfor %}
+</select>
+
+<label class="mt-1 mb-1">City</label>
+<select id="citySelect" name="city" class="form-control custom-input mb-3" required>
+    {% for c in cities %}
+    <option value="{{ c }}">{{ c }}</option>
+    {% endfor %}
+</select>
+
+<label class="mt-1 mb-1">Shift Timing Start</label>
+<input name="shift_start" class="form-control custom-input mb-2" placeholder="09:00">
+<label class="mt-1 mb-1">Shift Timing End</label>
+<input name="shift_end" class="form-control custom-input mb-2" placeholder="18:00">
+<label class="mt-1 mb-1">Working Hours</label>
+<input name="working_hours" class="form-control custom-input mb-3" placeholder="Working Hours (8)">
+
+<!-- SALARY INPUT -->
+<h5 class="section-title">Salary (CTC)</h5>
+<input id="monthly_salary" name="monthly_salary" class="form-control custom-input mb-3" placeholder="Monthly Salary">
+
+<!-- BREAKDOWN -->
+<h5 class="section-title">Salary Breakdown</h5>
+
+<input id="basic" name="basic_salary" class="form-control custom-input mb-2" placeholder="Basic Salary" readonly>
+<input id="hra" name="hra" class="form-control custom-input mb-2" placeholder="HRA" readonly>
+<input id="conveyance" name="conveyance" value="1600" class="form-control custom-input mb-2" readonly>
+<input id="medical" name="medical" value="1250" class="form-control custom-input mb-2" readonly>
+<input id="special" name="special_allowance" class="form-control custom-input mb-3" placeholder="Special Allowance" readonly>
+
+<!-- DEDUCTIONS -->
+<h5 class="section-title">Deductions</h5>
+
+<input id="pf" class="form-control custom-input mb-2" placeholder="PF" readonly>
+<input id="esic" class="form-control custom-input mb-2" placeholder="ESIC" readonly>
+<input id="pt" value="200" class="form-control custom-input mb-3" placeholder="Professional Tax" readonly>
+
+<!-- 💰 NET SALARY PREVIEW -->
+<div class="card p-3 preview-card mb-3">
+
+<h5 class="fw-bold text-primary">💰 Salary Preview</h5>
+
+<p><b>Gross Salary:</b> ₹ <span id="gross">0</span></p>
+
+<p><b>Total Deductions:</b> ₹ <span id="deductions">0</span></p>
+
+<p><b>Net Salary:</b> 
+<span id="net" class="net-salary">₹ 0</span>
+</p>
+
+<p><b>Employer CTC:</b> ₹ <span id="ctc">0</span></p>
+
+</div>
+
+<!-- CAMERA -->
+<div class="card p-3 preview-card mb-3">
+
+<h5 class="fw-bold text-primary">📸 Capture Employee Face</h5>
+
+<div class="text-center mb-3">
+
+<img id="camera"
+     src="{{ url_for('video_feed') }}"
+     width="350"
+     class="rounded shadow-sm">
+
+<br><br>
+
+<button type="button" class="btn btn-primary-custom" onclick="captureImages()">
+<i class="fas fa-camera"></i> Capture Image
+</button>
+
+<p id="captureStatus" class="mt-2 text-primary fw-semibold"></p>
+
+</div>
+</div>
+
+<button class="btn btn-primary-custom w-100">Register Employee</button><br/>
+
+</form>
+
+<!-- MASTER REDIRECT -->
+<div class="card p-4 shadow-soft border-0 mt-3">
+<h5 class="section-title mb-3">Master Management</h5>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="alert alert-info">
+    {{ messages[-1] }}
+</div>
+{% endif %}
+{% endwith %}
+
+<a href="/master" class="btn btn-primary-custom">Open Master Settings</a>
+</div>
+
+{% if message %}
+<div class="alert alert-success mt-3">
+{{ message }}
+</div>
+{% endif %}
+
+<script>
+async function loadCities(country) {
+    const citySelect = document.getElementById("citySelect");
+    citySelect.innerHTML = "<option>Loading...</option>";
+
+    try {
+        const res = await fetch(`/api/cities?country=${encodeURIComponent(country)}`);
+        const cities = await res.json();
+        citySelect.innerHTML = "";
+
+        if (!Array.isArray(cities) || cities.length === 0) {
+            citySelect.innerHTML = "<option value=''>No cities available</option>";
+            return;
+        }
+
+        cities.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c;
+            opt.textContent = c;
+            citySelect.appendChild(opt);
+        });
+    } catch (e) {
+        citySelect.innerHTML = "<option value=''>Unable to load cities</option>";
+    }
+}
+
+async function loadStates(country) {
+    const stateSelect = document.getElementById("stateSelect");
+    stateSelect.innerHTML = "<option>Loading...</option>";
+
+    try {
+        const res = await fetch(`/api/states?country=${encodeURIComponent(country)}`);
+        const states = await res.json();
+        stateSelect.innerHTML = "";
+
+        if (!Array.isArray(states) || states.length === 0) {
+            stateSelect.innerHTML = "<option value=''>No states available</option>";
+            return;
+        }
+
+        states.forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s;
+            opt.textContent = s;
+            stateSelect.appendChild(opt);
+        });
+    } catch (e) {
+        stateSelect.innerHTML = "<option value=''>Unable to load states</option>";
+    }
+}
+
+const countrySelect = document.getElementById("countrySelect");
+if (countrySelect) {
+    countrySelect.addEventListener("change", function () {
+        loadStates(this.value);
+        loadCities(this.value);
+    });
+}
+</script>
+
+{% endblock %}

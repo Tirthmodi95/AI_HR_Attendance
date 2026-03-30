@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Live Face Verification</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+body {
+    text-align: center;
+    background: #eef2ff;
+    font-family: Arial, sans-serif;
+}
+video {
+    width: 90%;
+    max-width: 400px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+#status {
+    margin-top: 15px;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h3>Face Verification</h3>
+<p>Blink your eyes to verify</p>
+
+<video id="video" autoplay playsinline></video>
+<p id="status">Detecting face...</p>
+
+<script>
+const video = document.getElementById("video");
+const statusText = document.getElementById("status");
+let isVerifying = false;
+
+navigator.mediaDevices.getUserMedia({
+    video: {
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        facingMode: "user"
+    }
+})
+.then((stream) => {
+    video.srcObject = stream;
+})
+.catch(() => {
+    statusText.textContent = "Camera access denied";
+});
+
+setInterval(() => {
+    if (isVerifying || !video.videoWidth || !video.videoHeight) {
+        return;
+    }
+
+    isVerifying = true;
+
+    const canvas = document.createElement("canvas");
+    const targetWidth = 320;
+    const ratio = video.videoHeight / video.videoWidth;
+    canvas.width = targetWidth;
+    canvas.height = Math.round(targetWidth * ratio);
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const data = canvas.toDataURL("image/jpeg", 0.65);
+
+    fetch("/face_verify_live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: data })
+    })
+    .then((res) => res.json())
+    .then((data) => {
+        if (data.status === "success") {
+            statusText.textContent = "Verified";
+            window.location.href = "/reset_password";
+            return;
+        }
+
+        if (data.status === "session_expired") {
+            statusText.textContent = "Session expired. Please try again.";
+            window.location.href = "/forgot_password";
+            return;
+        }
+
+        if (data.status === "no_face") {
+            statusText.textContent = "Show your face";
+            return;
+        }
+
+        if (data.status === "not_match") {
+            statusText.textContent = "Face not matched";
+            return;
+        }
+
+        statusText.textContent = `Blink: ${data.blink ? "Yes" : "No"} | Move: ${data.move ? "Yes" : "No"} | Smile: ${data.smile ? "Yes" : "No"}`;
+    })
+    .catch(() => {
+        statusText.textContent = "Verification error";
+    })
+    .finally(() => {
+        isVerifying = false;
+    });
+}, 450);
+</script>
+</body>
+</html>

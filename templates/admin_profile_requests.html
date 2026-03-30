@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-4 fw-bold theme-text">Profile Update Requests</h4>
+
+<div class="table-responsive">
+
+<table class="table text-center">
+
+<thead>
+<tr>
+<th>Emp ID</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Address</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for r in requests %}
+
+<tr>
+
+<td>{{r.emp_id}}</td>
+<td>{{r.email}}</td>
+<td>{{r.phone}}</td>
+<td>{{r.address}}</td>
+
+<td>
+
+{% if r.status == "Pending" %}
+<span class="badge bg-warning">Pending</span>
+
+{% elif r.status == "Approved" %}
+<span class="badge bg-success">Approved</span>
+
+{% else %}
+<span class="badge bg-danger">Rejected</span>
+{% endif %}
+
+</td>
+
+<td>
+
+{% if r.status == "Pending" %}
+
+<div class="d-flex gap-2 justify-content-center">
+
+<form method="POST" action="/approve_profile/{{r.id}}">
+<button class="btn btn-primary btn-sm">Approve</button>
+</form>
+
+<form method="POST" action="/reject_profile/{{r.id}}">
+<button class="btn btn-outline-danger btn-sm">Reject</button>
+</form>
+
+</div>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

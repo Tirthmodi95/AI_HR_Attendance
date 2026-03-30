@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.live-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.live-sub {
+    color: #475569;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.live-card {
+    border-radius: 16px;
+    border: 1px solid #dbe5f4;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(15, 35, 78, 0.08);
+}
+
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.control-box {
+    background: #f8fbff;
+    border: 1px solid #dbe5f4;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.control-box h6 {
+    margin: 0 0 8px;
+    color: #0A2561;
+    font-weight: 700;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #111827;
+    color: #22c55e;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.feed-card {
+    border-radius: 14px;
+    border: 1px solid #dbe5f4;
+    background: #0b1222;
+    overflow: hidden;
+}
+
+.feed-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    font-size: 0.85rem;
+}
+
+.feed-tag {
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.feed-tag.local {
+    background: #0ea5e9;
+    color: #082f49;
+}
+
+.feed-tag.stream {
+    background: #a78bfa;
+    color: #2e1065;
+}
+
+.feed-card img {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    display: block;
+    background: #020617;
+}
+
+@media (max-width: 991.98px) {
+    .control-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feed-card img {
+        height: 250px;
+    }
+}
+</style>
+
+<div class="live-head">
+    <div>
+        <h2 class="mb-1 fw-bold theme-text">Live Attendance Camera</h2>
+        <p class="live-sub">Connect local webcams now and company RTSP/HTTP stream later from the same panel.</p>
+    </div>
+</div>
+
+<div class="live-card p-3 p-md-4">
+    <div class="control-grid mb-3">
+        <div class="control-box">
+            <h6>Local Cameras</h6>
+            <input id="cameraIds" class="form-control" placeholder="Camera IDs (e.g. 0,1,2)" value="0" />
+            <small class="text-muted">Use your device camera indexes.</small>
+        </div>
+
+        <div class="control-box">
+            <h6>Company Stream (Future Ready)</h6>
+            <input id="streamUrl" class="form-control" placeholder="rtsp://user:pass@ip:554/stream or https://..." />
+            <small class="text-muted">Leave empty for local-only mode.</small>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button class="btn btn-primary" onclick="startFeeds()">Start Live</button>
+        <button class="btn btn-outline-secondary" onclick="stopFeeds()">Stop</button>
+        <span id="camStatus" class="status-pill">? Offline</span>
+    </div>
+
+    <div id="cameraGrid" class="row g-3"></div>
+</div>
+
+<script>
+function parseCameraIds() {
+    const raw = document.getElementById("cameraIds").value.trim();
+    if (!raw) return [];
+
+    const ids = raw
+        .split(",")
+        .map((x) => x.trim())
+        .filter((x) => x !== "")
+        .map((x) => Number(x))
+        .filter((x) => Number.isInteger(x) && x >= 0);
+
+    return [...new Set(ids)];
+}
+
+function buildFeedCard(src, label, typeClass) {
+    const col = document.createElement("div");
+    col.className = "col-12 col-xl-6";
+
+    col.innerHTML = `
+        <div class="feed-card">
+            <div class="feed-top">
+                <span class="feed-tag ${typeClass}">${typeClass === "local" ? "LOCAL" : "STREAM"}</span>
+                <span>${label}</span>
+            </div>
+            <img src="${src}" alt="${label}" loading="lazy" />
+        </div>
+    `;
+
+    return col;
+}
+
+function startFeeds() {
+    const grid = document.getElementById("cameraGrid");
+    const status = document.getElementById("camStatus");
+    const localIds = parseCameraIds();
+    const streamUrl = document.getElementById("streamUrl").value.trim();
+
+    grid.innerHTML = "";
+
+    localIds.forEach((id) => {
+        grid.appendChild(buildFeedCard(`/video_feed/${id}`, `Camera ${id}`, "local"));
+    });
+
+    if (streamUrl) {
+        const safeUrl = encodeURIComponent(streamUrl);
+        grid.appendChild(buildFeedCard(`/video_feed_source?source=${safeUrl}`, "Company Stream", "stream"));
+    }
+
+    if (!localIds.length && !streamUrl) {
+        grid.innerHTML = `<div class="col-12"><div class="alert alert-warning mb-0">Enter camera ID or stream URL first.</div></div>`;
+        status.textContent = "? Offline";
+        status.style.color = "#ef4444";
+        return;
+    }
+
+    status.textContent = `? Live (${localIds.length + (streamUrl ? 1 : 0)} source)`;
+    status.style.color = "#22c55e";
+}
+
+function stopFeeds() {
+    document.getElementById("cameraGrid").innerHTML = "";
+    const status = document.getElementById("camStatus");
+    status.textContent = "? Offline";
+    status.style.color = "#ef4444";
+}
+</script>
+
+{% endblock %}

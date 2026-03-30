@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.payslip-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.payslip-sheet {
+    background: #ffffff;
+    border: 1px solid #dbe3f1;
+    border-radius: 14px;
+    box-shadow: 0 16px 38px rgba(13, 32, 71, 0.10);
+    padding: 22px;
+}
+
+.payslip-top {
+    display: grid;
+    grid-template-columns: 150px 1fr 190px;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #dbe3f1;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+}
+
+.brand-left {
+    width: 150px;
+    text-align: left;
+}
+
+.brand-left img {
+    width: 140px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.brand-center {
+    flex: 1;
+    text-align: center;
+}
+
+.brand-center h2 {
+    margin: 0;
+    color: #0A2561;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.brand-center p {
+    margin: 4px 0 0;
+    color: #334155;
+    font-size: 0.92rem;
+}
+
+.brand-right {
+    min-width: 190px;
+    text-align: right;
+}
+
+.slip-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e8eefc;
+    color: #0A2561;
+    font-weight: 700;
+    font-size: 0.78rem;
+    margin-bottom: 4px;
+}
+
+.brand-right div {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.section-label {
+    margin: 14px 0 8px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #0A2561;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #dbe3f1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.data-table th,
+.data-table td {
+    border-bottom: 1px solid #e6ebf5;
+    border-right: 1px solid #e6ebf5;
+    padding: 9px 10px;
+    font-size: 0.92rem;
+    vertical-align: top;
+    background: #fff;
+}
+
+.data-table tr:last-child td,
+.data-table tr:last-child th {
+    border-bottom: none;
+}
+
+.data-table td:last-child,
+.data-table th:last-child {
+    border-right: none;
+}
+
+.data-table thead th {
+    background: #eaf0ff;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.2px;
+}
+
+.kv-label {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.row-total {
+    background: #e7f5ee !important;
+    font-weight: 700;
+}
+
+.row-net {
+    background: #fdecee !important;
+    font-weight: 800;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.summary-box {
+    border: 1px solid #dbe3f1;
+    border-radius: 10px;
+    padding: 10px;
+    background: #f8fbff;
+}
+
+.summary-box small {
+    display: block;
+    color: #64748b;
+    margin-bottom: 3px;
+}
+
+.summary-box strong {
+    color: #0f172a;
+}
+
+.note {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.print-actions {
+    margin-top: 14px;
+    text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .payslip-sheet {
+        padding: 14px;
+    }
+
+    .payslip-top {
+        grid-template-columns: 1fr;
+        align-items: center;
+        text-align: center;
+    }
+
+    .brand-left,
+    .brand-right {
+        width: 100%;
+        text-align: center;
+    }
+
+    .brand-left img {
+        margin: 0 auto;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+
+    html,
+    body {
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #printArea,
+    #printArea * {
+        visibility: visible;
+    }
+
+    #printArea {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .app-layout > .container-fluid {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+
+    .payslip-wrap {
+        max-width: none;
+        margin: 0;
+    }
+
+    .payslip-sheet {
+        width: 100% !important;
+        max-width: 194mm !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 auto;
+        border: 1px solid #1f2937;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 6mm;
+        overflow: visible !important;
+    }
+
+    .print-actions {
+        display: none !important;
+    }
+
+    .data-table th,
+    .data-table td {
+        font-size: 11px;
+        padding: 6px;
+    }
+
+    .brand-center h2 {
+        font-size: 18px;
+    }
+
+    .payslip-top {
+        grid-template-columns: 150px 1fr 190px !important;
+        align-items: center !important;
+    }
+
+    .brand-left {
+        text-align: left !important;
+    }
+
+    .brand-right {
+        text-align: right !important;
+    }
+
+    .brand-center p,
+    .brand-right div,
+    .note,
+    .summary-box {
+        font-size: 11px;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 6mm;
+    }
+}
+</style>
+
+<div id="printArea" class="payslip-wrap">
+    <div class="payslip-sheet">
+
+        <div class="payslip-top">
+            <div class="brand-left">
+                <img src="{{ url_for('static', filename='BIT_Logo.png') }}" alt="BIT Logo" />
+            </div>
+
+            <div class="brand-center">
+                <h2>BARODA INSTITUTE OF TECHNOLOGY</h2>
+                <p>B/208, Manubhai Tower, Opp. M.S. University, Sayajiganj, Vadodara-390005, Gujarat, India.</p>
+            </div>
+
+            <div class="brand-right">
+                <span class="slip-tag">Salary Payslip</span>
+                <div>{{ start_date }} To {{ end_date }}</div>
+            </div>
+        </div>
+
+        <div class="section-label">Employee Details</div>
+        <table class="data-table">
+            <tbody>
+                <tr>
+                    <td><span class="kv-label">Employee Name:</span> {{ emp.name }}</td>
+                    <td><span class="kv-label">Bank Name:</span> AXIS BANK</td>
+                </tr>
+                <tr>
+                    <td><span class="kv-label">Employee ID:</span> {{ emp.emp_id }}</td>
+                    <td><span class="kv-label">Account No:</span> XXXXXXXX</td>
+                </tr>
+                <tr>
+                    <td><span class="kv-label">Designation:</span> Employee</td>
+                    <td><span class="kv-label">IFSC Code:</span> XXXXXXXX</td>
+                </tr>
+                <tr>
+                    <td><span class="kv-label">Department:</span> HR</td>
+                    <td><span class="kv-label">Branch:</span> Main</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="section-label">Salary Details</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Earnings</th>
+                    <th>Amount (&#8377;)</th>
+                    <th>Deductions</th>
+                    <th>Amount (&#8377;)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Basic Salary</td>
+                    <td>{{ basic }}</td>
+                    <td>PF</td>
+                    <td>{{ pf }}</td>
+                </tr>
+                <tr>
+                    <td>HRA</td>
+                    <td>{{ hra }}</td>
+                    <td>ESIC</td>
+                    <td>{{ esic }}</td>
+                </tr>
+                <tr>
+                    <td>Conveyance</td>
+                    <td>{{ conveyance }}</td>
+                    <td>Professional Tax</td>
+                    <td>{{ pt }}</td>
+                </tr>
+                <tr>
+                    <td>Medical</td>
+                    <td>{{ medical }}</td>
+                    <td>Leave Salary Cut</td>
+                    <td>{{ leave_deduction if leave_days > 0 else 0 }}</td>
+                </tr>
+                <tr>
+                    <td>Special Allowance</td>
+                    <td>{{ special }}</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="row-total"><b>Total Gross Earnings</b></td>
+                    <td class="row-total"><b>{{ gross }}</b></td>
+                    <td class="row-total"><b>Total Deductions</b></td>
+                    <td class="row-total"><b>{{ pf + esic + pt + leave_deduction }}</b></td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="row-net"><b>Total Net Payable</b></td>
+                    <td colspan="2" class="row-net"><b>&#8377; {{ net }}</b></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="section-label">Attendance Summary</div>
+        <div class="summary-grid">
+            <div class="summary-box"><small>Total Days</small><strong>31</strong></div>
+            <div class="summary-box"><small>Worked Days</small><strong>22</strong></div>
+            <div class="summary-box"><small>Weekly Off</small><strong>4</strong></div>
+            <div class="summary-box"><small>Leaves</small><strong>{{ leave_days }}</strong></div>
+        </div>
+
+        <p class="note"><b>Net Salary (in words):</b> {{ net_words }} Rupees Only</p>
+        <p class="note">Total Net Payable = Gross Earnings - Total Deductions</p>
+        <p class="note" style="font-size:12px;">This is a system-generated payslip, no signature required.</p>
+
+        <div class="print-actions">
+            <button onclick="window.print()" class="btn btn-primary">Print</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

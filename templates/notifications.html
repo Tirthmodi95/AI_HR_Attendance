@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-4 fw-bold theme-text">
+🔔 Employee Notifications
+</h4>
+
+<div class="card shadow-soft p-3">
+
+<div class="table-responsive">
+
+<table class="table text-center align-middle">
+
+<thead>
+<tr>
+<th>Employee ID</th>
+<th>Request Type</th>
+<th>Message</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for n in notes %}
+
+<tr id="row-{{n.id}}">
+
+<td><span class="fw-semibold text-primary">{{n.emp_id}}</span></td>
+
+<td><span class="bg-primary-soft">{{n.type}}</span></td>
+
+<td class="text-muted">{{n.message}}</td>
+
+<!-- STATUS -->
+<td class="status">
+{% if n.status == "Pending" %}
+<span class="badge bg-warning">Pending</span>
+{% elif n.status == "Approved" %}
+<span class="badge bg-success">Approved</span>
+{% else %}
+<span class="badge bg-danger">Rejected</span>
+{% endif %}
+</td>
+
+<!-- ACTION -->
+<td>
+{% if n.status == "Pending" %}
+
+<form method="POST" action="/approve_notification/{{n.id}}" style="display:inline;">
+    <button class="btn btn-success btn-sm">
+        Approve
+    </button>
+</form>
+
+<form method="POST" action="/reject_notification/{{n.id}}" style="display:inline;">
+    <button class="btn btn-danger btn-sm">
+        Reject
+    </button>
+</form>
+
+{% else %}
+<span class="text-muted small">No Action</span>
+{% endif %}
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+</div>
+
+{% endblock %}

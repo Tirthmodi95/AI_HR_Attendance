@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4 fw-bold text-primary">Master Settings</h2>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="alert alert-info">{{ messages[-1] }}</div>
+{% endif %}
+{% endwith %}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-3 shadow-soft border-0 h-100">
+            <h5 class="section-title">Department Master</h5>
+            <form method="POST" action="/master/add" class="d-flex gap-2 mb-2">
+                <input type="hidden" name="master_type" value="department">
+                <input name="name" class="form-control custom-input" placeholder="Add Department" required>
+                <button class="btn btn-primary">Add</button>
+            </form>
+            <form method="POST" action="/master/remove" class="d-flex gap-2">
+                <input type="hidden" name="master_type" value="department">
+                <select name="name" class="form-control custom-input" required>
+                    {% for x in departments %}<option value="{{x}}">{{x}}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline-danger">Remove</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-3 shadow-soft border-0 h-100">
+            <h5 class="section-title">Access Role Master</h5>
+            <form method="POST" action="/master/add" class="d-flex gap-2 mb-2">
+                <input type="hidden" name="master_type" value="access_role">
+                <input name="name" class="form-control custom-input" placeholder="Add Access Role" required>
+                <button class="btn btn-primary">Add</button>
+            </form>
+            <form method="POST" action="/master/remove" class="d-flex gap-2">
+                <input type="hidden" name="master_type" value="access_role">
+                <select name="name" class="form-control custom-input" required>
+                    {% for x in access_roles %}<option value="{{x}}">{{x}}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline-danger">Remove</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-3 shadow-soft border-0 h-100">
+            <h5 class="section-title">Employment Type Master</h5>
+            <form method="POST" action="/master/add" class="d-flex gap-2 mb-2">
+                <input type="hidden" name="master_type" value="employment_type">
+                <input name="name" class="form-control custom-input" placeholder="Add Employment Type" required>
+                <button class="btn btn-primary">Add</button>
+            </form>
+            <form method="POST" action="/master/remove" class="d-flex gap-2">
+                <input type="hidden" name="master_type" value="employment_type">
+                <select name="name" class="form-control custom-input" required>
+                    {% for x in employment_types %}<option value="{{x}}">{{x}}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline-danger">Remove</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-3 shadow-soft border-0 h-100">
+            <h5 class="section-title">Country, State & City Master</h5>
+            <form method="POST" action="/master/add" class="d-flex gap-2 mb-2">
+                <input type="hidden" name="master_type" value="country">
+                <input name="name" class="form-control custom-input" placeholder="Add Country" required>
+                <button class="btn btn-primary">Add</button>
+            </form>
+            <form method="POST" action="/master/add" class="d-flex gap-2 mb-2">
+                <input type="hidden" name="master_type" value="state">
+                <select name="country_name" class="form-control custom-input" required>
+                    {% for c in countries %}<option value="{{c}}">{{c}}</option>{% endfor %}
+                </select>
+                <input name="name" class="form-control custom-input" placeholder="Add State" required>
+                <button class="btn btn-primary">Add</button>
+            </form>
+            <form method="POST" action="/master/add" class="d-flex gap-2 mb-2">
+                <input type="hidden" name="master_type" value="city">
+                <select name="country_name" class="form-control custom-input" required>
+                    {% for c in countries %}<option value="{{c}}">{{c}}</option>{% endfor %}
+                </select>
+                <input name="name" class="form-control custom-input" placeholder="Add City" required>
+                <button class="btn btn-primary">Add</button>
+            </form>
+            <form method="POST" action="/master/remove" class="d-flex gap-2">
+                <input type="hidden" name="master_type" value="city">
+                <select name="name" class="form-control custom-input" required>
+                    {% for x in cities %}<option value="{{x}}">{{x}}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline-danger">Remove City</button>
+            </form>
+            <form method="POST" action="/master/remove" class="d-flex gap-2 mt-2">
+                <input type="hidden" name="master_type" value="state">
+                <select name="name" class="form-control custom-input" required>
+                    {% for x in states %}<option value="{{x}}">{{x}}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline-danger">Remove State</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

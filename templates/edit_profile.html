@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Edit Profile</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    background: linear-gradient(135deg,#f8fafc,#e6f0ff);
+    font-family: 'Inter', sans-serif;
+}
+
+/* CARD */
+.card{
+    max-width:520px;
+    margin:auto;
+    margin-top:50px;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.08);
+    border:none;
+}
+
+/* PROFILE IMAGE */
+.profile-wrapper{
+    position:relative;
+    width:140px;
+    margin:auto;
+}
+
+.profile-img{
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid #0A2561;
+    transition:0.3s;
+}
+
+.profile-img:hover{
+    transform:scale(1.05);
+}
+
+/* UPLOAD BOX */
+.upload-box{
+    border:2px dashed #cbd5e1;
+    border-radius:12px;
+    padding:10px;
+    text-align:center;
+    margin-top:10px;
+    cursor:pointer;
+    transition:0.2s;
+    font-size:13px;
+}
+
+.upload-box:hover{
+    background:#f1f5ff;
+    border-color:#0A2561;
+}
+
+/* INPUT */
+.form-control{
+    border-radius:10px;
+    font-size:14px;
+}
+
+.form-control:focus{
+    border-color:#0A2561;
+    box-shadow:0 0 0 2px rgba(10,37,97,0.15);
+}
+
+/* BUTTON */
+.btn-primary{
+    background:#0A2561;
+    border:none;
+    border-radius:10px;
+}
+
+.btn-primary:hover{
+    background:#081d4a;
+}
+
+/* CANCEL */
+.btn-secondary{
+    border-radius:10px;
+}
+
+/* ALERT */
+.alert{
+    border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h4 class="text-center mb-3 fw-bold text-primary">✏ Edit Profile</h4>
+
+<!-- PROFILE IMAGE -->
+<div class="profile-wrapper">
+
+<img id="preview"
+     src="{{ emp.profile_image if emp.profile_image else '/dataset/' + emp.emp_id + '.jpg' }}"
+     class="profile-img">
+
+</div>
+
+<!-- DRAG DROP UPLOAD -->
+<form id="photoForm" method="POST" action="/upload_profile_pic" enctype="multipart/form-data">
+
+<label class="upload-box w-100 mt-2">
+📸 Click or Drag Image to Upload
+<input type="file" name="photo" id="fileInput" hidden>
+</label>
+
+</form>
+
+<hr>
+
+<!-- MAIN FORM -->
+<form method="POST">
+
+<label>Email</label>
+<input name="email" class="form-control mb-2" value="{{emp.email}}" required>
+
+<label>Phone</label>
+<input name="phone" class="form-control mb-2" value="{{emp.phone}}" required>
+
+<label>Address</label>
+<textarea name="address" class="form-control mb-3" required>{{emp.address}}</textarea>
+
+<button class="btn btn-primary w-100">Submit for Approval</button>
+
+<a href="/emp_profile" class="btn btn-secondary w-100 mt-2">Cancel</a>
+
+</form>
+
+{% if msg %}
+<div class="alert alert-info mt-3 text-center">
+{{msg}}
+</div>
+{% endif %}
+
+</div>
+
+<script>
+
+// CLICK UPLOAD
+document.querySelector(".upload-box").onclick = () => {
+    document.getElementById("fileInput").click();
+};
+
+// PREVIEW IMAGE
+document.getElementById("fileInput").addEventListener("change", function(e){
+
+    const file = e.target.files[0];
+
+    if(file){
+
+        const reader = new FileReader();
+
+        reader.onload = function(){
+            document.getElementById("preview").src = reader.result;
+        };
+
+        reader.readAsDataURL(file);
+
+        // AUTO UPLOAD
+        document.getElementById("photoForm").submit();
+    }
+
+});
+
+// DRAG & DROP
+let uploadBox = document.querySelector(".upload-box");
+
+uploadBox.addEventListener("dragover", (e)=>{
+    e.preventDefault();
+    uploadBox.style.background = "#eef2ff";
+});
+
+uploadBox.addEventListener("dragleave", ()=>{
+    uploadBox.style.background = "";
+});
+
+uploadBox.addEventListener("drop", (e)=>{
+    e.preventDefault();
+
+    let file = e.dataTransfer.files[0];
+    document.getElementById("fileInput").files = e.dataTransfer.files;
+
+    document.getElementById("photoForm").submit();
+});
+
+</script>
+
+</body>
+</html>

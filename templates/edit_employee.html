@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-4 fw-bold theme-text text-center">Edit Employee</h4>
+
+<div class="d-flex justify-content-center">
+
+<form method="POST" class="card p-4 shadow-soft border-0"
+style="max-width:500px; width:100%;">
+
+<label>Name</label>
+<input type="text" name="name" value="{{emp[1]}}" class="form-control custom-input mb-3">
+
+<label>Shift Start</label>
+<input type="text" name="shift_start" value="{{emp[2]}}" class="form-control custom-input mb-3">
+
+<label>Shift End</label>
+<input type="text" name="shift_end" value="{{emp[3]}}" class="form-control custom-input mb-3">
+
+<label>Working Hours</label>
+<input type="text" name="working_hours" value="{{emp[4]}}" class="form-control custom-input mb-3">
+
+<div class="d-flex gap-2 mt-2">
+<button class="btn btn-primary w-50">Update</button>
+<a href="/employees" class="btn btn-outline-secondary w-50">Cancel</a>
+</div>
+
+</form>
+
+</div>
+
+{% endblock %}
